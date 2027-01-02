@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Markdrop — Files to Markdown, privately in your browser</title>
+  <meta name="description" content="Convert PDF, Word, Excel, PowerPoint, HTML, EPUB and more to clean, LLM-ready Markdown. Batch conversion and RAG chunks, entirely in your browser. Free and offline.">
+  <meta name="theme-color" content="#175c4c">
+  <meta property="og:title" content="Markdrop — Drop any file, get clean LLM-ready Markdown">
+  <meta property="og:description" content="Private, free document conversion for ChatGPT, Claude, Grok and RAG. No uploads, no sign-up.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://socabdul.github.io/markdrop/">
+  <meta property="og:image" content="https://socabdul.github.io/markdrop/docs/screenshot.png">
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <script src="./src/theme.js"></script>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./src/app.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#workspace">Skip to converter</a>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="./" aria-label="Markdrop home"><img src="./icons/icon.svg" alt="" width="34" height="34"><span>markdrop<span class="brand-dot">.</span></span></a>
+    <nav aria-label="Main navigation">
+      <span class="status" id="connection-status"><span class="status-dot"></span><span id="status-text">Private by design</span></span>
+      <a class="nav-link desktop-only" href="#how-it-works">How it works</a>
+      <a class="nav-link desktop-only" href="https://github.com/SocAbdul/markdrop" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      <button class="btn btn-small" id="install-btn" hidden type="button">Install app</button>
+      <button class="icon-btn" id="theme-btn" type="button" aria-label="Switch to dark theme" title="Switch theme">
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="workspace" class="container">
+  <section class="hero" aria-labelledby="hero-title">
+    <div>
+      <p class="eyebrow"><span></span> YOUR FILES NEVER LEAVE YOUR DEVICE</p>
+      <h1 id="hero-title">Any document.<br class="mobile-break"> <em>Clean Markdown.</em></h1>
+    </div>
+    <p class="hero-copy">Turn documents into ready-to-use context for ChatGPT, Claude, Grok, or your RAG pipeline. No upload. No sign-up. No setup.</p>
+  </section>
+
+  <section class="dropzone" id="dropzone" aria-label="Add documents">
+    <div class="drop-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 11v7m-3-3 3 3 3-3"/></svg></div>
+    <div class="drop-text">
+      <h2>Drop your files here</h2>
+      <p>Convert one file or a whole batch. You can also paste with <kbd id="paste-key">Ctrl</kbd> + <kbd>V</kbd>.</p>
+    </div>
+    <div class="drop-actions">
+      <input type="file" id="file-input" multiple hidden>
+      <button class="btn btn-primary" id="choose-btn" type="button">Choose files</button>
+      <button class="btn" id="paste-btn" type="button">Paste content</button>
+      <button class="btn btn-ghost" id="sample-btn" type="button">Try a sample <span aria-hidden="true">→</span></button>
+    </div>
+    <div class="formats" aria-label="Supported formats"><span>PDF</span><span>DOCX</span><span>XLSX</span><span>XLS</span><span>CSV</span><span>TSV</span><span>PPTX</span><span>HTML</span><span>EPUB</span><span>JSON</span><span>TXT</span><span>MD</span></div>
+  </section>
+
+  <div class="converter">
+    <aside class="sidebar" aria-label="Files and conversion settings">
+      <section class="panel files-panel" aria-labelledby="files-title">
+        <div class="panel-heading"><h2 id="files-title">Your files <span class="count" id="file-count">0</span></h2><button class="text-btn" id="clear-btn" type="button" disabled>Clear all</button></div>
+        <ul class="file-list" id="file-list"></ul>
+        <div class="files-empty" id="files-empty"><p>No files yet</p><span>Add documents above to start converting.</span></div>
+        <div class="batch-controls">
+          <label class="check"><input type="checkbox" id="combine"><span>Combine all into one document</span></label>
+        </div>
+      </section>
+
+      <section class="panel settings-panel" aria-labelledby="settings-title">
+        <div class="panel-heading"><h2 id="settings-title">Conversion settings</h2><button class="text-btn" id="reset-settings" type="button">Reset</button></div>
+        <fieldset>
+          <legend>Cleanup</legend>
+          <label class="check"><input type="checkbox" data-option="stripHeaders"><span>Remove repeated PDF headers &amp; footers</span></label>
+          <label class="check"><input type="checkbox" data-option="fixHyphens"><span>Fix words hyphenated across lines</span></label>
+          <label class="check"><input type="checkbox" data-option="collapseWhitespace"><span>Collapse extra whitespace</span></label>
+          <label class="check"><input type="checkbox" data-option="removeImages"><span>Remove images</span></label>
+          <label class="check"><input type="checkbox" data-option="cleanPlainText"><span>Apply cleanup to TXT &amp; Markdown</span></label>
+        </fieldset>
+        <fieldset>
+          <legend>Content</legend>
+          <label class="check"><input type="checkbox" data-option="pageMarkers"><span>Include PDF page markers</span></label>
+          <label class="check"><input type="checkbox" data-option="speakerNotes"><span>Include PowerPoint speaker notes</span></label>
+          <label class="check"><input type="checkbox" data-option="mainContent"><span>Extract main content from HTML</span></label>
+        </fieldset>
+      </section>
+    </aside>
+
+    <section class="panel output-panel" aria-labelledby="output-title">
+      <div class="output-header">
+        <div class="output-name">
+          <p class="mini-label">MARKDOWN OUTPUT</p>
+          <h2 id="output-title">Your converted document</h2>
+        </div>
+        <div class="output-actions">
+          <button class="btn btn-small" id="copy-btn" type="button" disabled>Copy</button>
+          <button class="btn btn-small btn-primary" id="download-btn" type="button" disabled>Download .md</button>
+        </div>
+      </div>
+      <div class="output-toolbar">
+        <div class="tabs" role="tablist" aria-label="Output view">
+          <button role="tab" id="tab-preview" aria-controls="panel-preview" aria-selected="true" tabindex="0" type="button">Preview</button>
+          <button role="tab" id="tab-raw" aria-controls="panel-raw" aria-selected="false" tabindex="-1" type="button">Markdown</button>
+          <button role="tab" id="tab-chunks" aria-controls="panel-chunks" aria-selected="false" tabindex="-1" type="button">RAG chunks</button>
+        </div>
+        <span class="local-label"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg> On-device</span>
+      </div>
+      <div id="warnings" class="warnings" hidden></div>
+      <div id="edit-notice" class="edit-notice" hidden><span>Edited manually. Changing settings keeps your edits until you reset them.</span><button type="button" class="text-btn" id="reset-edit">Reset edits</button></div>
+
+      <div class="output-empty" id="output-empty">
+        <div class="empty-art" aria-hidden="true">
+          <div class="paper paper-back"></div>
+          <div class="paper paper-front"><span class="art-hash">#</span><i></i><i></i><i></i><div class="art-table"><b></b><b></b><b></b><b></b></div><i></i><i></i></div>
+          <div class="art-badge">MD</div>
+        </div>
+        <h3>A cleaner way to feed your AI</h3>
+        <p>Headings, lists, and tables stay intact.<br>The clutter stays behind.</p>
+        <button class="text-btn" id="empty-sample" type="button">Explore with sample files →</button>
+      </div>
+
+      <div id="panel-preview" class="tab-panel preview markdown-body" role="tabpanel" aria-labelledby="tab-preview" tabindex="0" hidden></div>
+      <div id="panel-raw" class="tab-panel raw-panel" role="tabpanel" aria-labelledby="tab-raw" hidden>
+        <label class="sr-only" for="raw-output">Markdown output (editable)</label>
+        <textarea id="raw-output" spellcheck="false"></textarea>
+      </div>
+      <div id="panel-chunks" class="tab-panel chunks-panel" role="tabpanel" aria-labelledby="tab-chunks" hidden>
+        <div class="chunk-controls">
+          <label>Chunk size <span>estimated tokens</span><input id="chunk-size" type="number" min="32" max="10000" step="1" value="500"></label>
+          <label>Overlap <span>estimated tokens</span><input id="chunk-overlap" type="number" min="0" max="9999" step="1" value="50"></label>
+          <label class="check chunk-split"><input type="checkbox" id="split-headings" checked><span>Split on headings</span></label>
+        </div>
+        <p id="chunk-error" class="error-text" role="alert" hidden></p>
+        <div class="chunk-summary"><p id="chunk-summary"></p><div class="chunk-actions">
+          <button class="btn btn-small" id="chunks-current" type="button">Download JSONL</button>
+          <button class="btn btn-small" id="chunks-all" type="button">All files JSONL</button>
+        </div></div>
+        <p class="hint">Each JSONL line contains the chunk text, source file, heading, and page, slide, sheet, or chapter metadata.</p>
+        <div id="chunk-list"></div>
+      </div>
+
+      <div class="output-footer">
+        <div class="stats" id="stats">
+          <span><strong id="stat-tokens">0</strong> estimated tokens</span>
+          <span><strong id="stat-words">0</strong> words</span>
+          <span class="desktop-only"><strong id="stat-chars">0</strong> characters</span>
+        </div>
+        <button class="btn btn-small" id="zip-btn" type="button" disabled>Download all .zip</button>
+      </div>
+      <div class="estimate-note">Token counts are estimates (about 4 characters per token; about 1 per CJK character). Actual counts vary by model.</div>
+    </section>
+  </div>
+
+  <section class="info-grid" id="how-it-works" aria-label="How Markdrop works">
+    <article><span class="step">01</span><h2>Add your documents</h2><p>Drag in files or folders, choose a batch, or paste a formatted web page. Conversion starts automatically.</p></article>
+    <article><span class="step">02</span><h2>Keep the useful structure</h2><p>Review the preview, adjust cleanup, and copy or download your Markdown separately or as one document.</p></article>
+    <article><span class="step">03</span><h2>Prepare it for retrieval</h2><p>Create overlapping chunks with source metadata for embeddings and retrieval-augmented generation.</p></article>
+  </section>
+</main>
+
+<footer class="site-footer container">
+  <p><strong>Markdrop</strong> · Free and open source under the MIT License.</p>
+  <p>Files stay in memory and are cleared when you close or reload this page. <a href="https://github.com/SocAbdul/markdrop" target="_blank" rel="noopener noreferrer">Source code</a></p>
+</footer>
+
+<dialog id="paste-dialog" aria-labelledby="paste-title">
+  <form method="dialog" id="paste-form">
+    <div class="dialog-heading"><h2 id="paste-title">Paste content</h2><button class="icon-btn" id="paste-close" type="button" aria-label="Close paste dialog">×</button></div>
+    <p class="dialog-copy">Paste a web page, HTML, JSON, or plain text. Formatting from copied web pages is preserved.</p>
+    <div class="dialog-fields">
+      <label>Format<select id="paste-format"><option value="auto">Auto-detect</option><option value="html">HTML / web content</option><option value="json">JSON</option><option value="md">Markdown</option><option value="txt">Plain text</option><option value="csv">CSV</option><option value="tsv">TSV</option></select></label>
+      <label>Document name<input id="paste-name" type="text" maxlength="100" placeholder="pasted-content"></label>
+    </div>
+    <label class="dialog-label" for="paste-text">Content</label>
+    <textarea id="paste-text" rows="10" placeholder="Paste or type content here…"></textarea>
+    <p id="paste-error" class="error-text" role="alert" hidden></p>
+    <div class="dialog-actions"><button class="btn" id="paste-clipboard" type="button">Read clipboard</button><span class="spacer"></span><button class="btn" id="paste-cancel" type="button">Cancel</button><button class="btn btn-primary" id="paste-submit" type="submit">Convert</button></div>
+  </form>
+</dialog>
+
+<div id="drag-overlay" class="drag-overlay" hidden><div>Drop to convert to Markdown</div></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<noscript><p class="noscript">Markdrop needs JavaScript to convert files locally. Please enable JavaScript and reload.</p></noscript>
+</body>
+</html>

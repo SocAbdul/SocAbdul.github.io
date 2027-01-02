@@ -1,0 +1,41 @@
+name: Restore Markdrop binary assets
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/restore-markdrop-assets.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy binary assets from the Markdrop repository
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import urllib.request, time
+          base = "https://raw.githubusercontent.com/SocAbdul/markdrop/e2949d80cf95cf9486f3ff6c2641d19e6d283d70/"
+          files = ["icons/icon-192.png","icons/icon-512.png","docs/screenshot.png","vendor/pdfjs/cmaps.zip"]
+          for f in files:
+              target = Path("markdrop") / f
+              target.parent.mkdir(parents=True, exist_ok=True)
+              for attempt in range(5):
+                  try:
+                      with urllib.request.urlopen(base + f, timeout=60) as r:
+                          target.write_bytes(r.read())
+                      break
+                  except Exception:
+                      if attempt == 4:
+                          raise
+                      time.sleep(3)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git rm .github/workflows/restore-markdrop-assets.yml
+          git add markdrop
+          git commit -m "Add Markdrop icons, screenshot and PDF character maps"
+          git pull --rebase origin main
+          git push origin HEAD:main
